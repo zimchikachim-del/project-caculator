@@ -1,0 +1,3 @@
+# The calculator itself only needs the Python standard library (including
+# Tkinter).  The only development dependency is pytest, used for the test suite.
+pytest>=8.0

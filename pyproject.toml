@@ -1,0 +1,10 @@
+[project]
+name = "calculator"
+version = "1.0.0"
+description = "A modern Tkinter desktop calculator with four arithmetic operations"
+requires-python = ">=3.9"
+dependencies = []
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
