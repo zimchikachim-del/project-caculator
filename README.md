@@ -66,7 +66,8 @@ python3 main.py
 ├── scripts/
 │   └── run_tests.sh      # Convenience wrapper that uses Xvfb when needed
 ├── pyproject.toml        # Project metadata + pytest configuration
-└── requirements-dev.txt  # pytest (development only)
+├── requirements-dev.in   # Editable dev dependencies (lockfile input)
+└── requirements-dev.txt  # Fully pinned, hashed lockfile (development only)
 ```
 
 ### Architecture
@@ -95,6 +96,15 @@ no display. The GUI tests in `tests/test_app.py` drive the real Tk widgets;
 when no X display is reachable, `tests/conftest.py` starts a private `Xvfb`
 virtual display automatically so they still run. If neither a display nor
 `Xvfb` is installed, those GUI tests are skipped instead of failing.
+
+`requirements-dev.txt` is a fully pinned, hash-verified lockfile (pytest and
+its transitive dependencies) generated from `requirements-dev.in`. After
+editing the input, refresh the lockfile with:
+
+```bash
+uv pip compile requirements-dev.in --generate-hashes --universal \
+    -o requirements-dev.txt
+```
 
 ## Notes
 

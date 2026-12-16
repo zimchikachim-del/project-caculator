@@ -1,0 +1,9 @@
+# Editable development dependencies (input for the pinned lockfile).
+#
+# The calculator itself only needs the Python standard library (including
+# Tkinter).  pytest is used solely to run the test suite.  After editing this
+# file, regenerate requirements-dev.txt (fully pinned + hashes) with:
+#
+#   uv pip compile requirements-dev.in --generate-hashes --universal \
+#       -o requirements-dev.txt
+pytest>=8.0
