@@ -13,6 +13,7 @@ the display in sync with the two number fields.
 from __future__ import annotations
 
 import tkinter as tk
+from functools import partial
 from tkinter import font as tkfont
 from typing import Dict, Tuple
 
@@ -91,7 +92,7 @@ class CalculatorApp:
         created with ``grid`` so the layout stretches with the window.
     """
 
-    def __init__(self, root: tk.Misc) -> None:
+    def __init__(self, root: tk.Tk) -> None:
         self.root = root
         self.font_family = _pick_font_family(root)
 
@@ -282,7 +283,7 @@ class CalculatorApp:
             button = tk.Button(
                 row,
                 text=symbol,
-                command=lambda s=symbol: self.select_operation(s),
+                command=partial(self.select_operation, symbol),
                 font=(self.font_family, 20, "bold"),
                 bg=Theme.BUTTON,
                 fg=Theme.TEXT,
@@ -302,14 +303,8 @@ class CalculatorApp:
                 padx=(0, 0 if column == last else 6),
                 ipady=8,
             )
-            button.bind(
-                "<Enter>",
-                lambda _event, b=button, s=symbol: self._hover_operator(b, s, True),
-            )
-            button.bind(
-                "<Leave>",
-                lambda _event, b=button, s=symbol: self._hover_operator(b, s, False),
-            )
+            button.bind("<Enter>", partial(self._on_operator_hover, symbol, True))
+            button.bind("<Leave>", partial(self._on_operator_hover, symbol, False))
             self.op_buttons[symbol] = button
 
     def _build_footer(self) -> None:
@@ -396,7 +391,7 @@ class CalculatorApp:
             self._show_idle(IDLE_HINT)
             return
 
-        values = {}
+        values: dict[str, float | None] = {}
         for key, raw, label in (
             ("first", left_raw, "First number"),
             ("second", right_raw, "Second number"),
@@ -477,7 +472,9 @@ class CalculatorApp:
     @staticmethod
     def _select_all(event: tk.Event) -> str:
         """Ctrl+A selects the whole entry text."""
-        event.widget.select_range(0, "end")
+        widget = event.widget
+        if isinstance(widget, tk.Entry):
+            widget.select_range(0, "end")
         return "break"
 
     def _validate_number_input(self, proposed: str) -> bool:
@@ -487,6 +484,14 @@ class CalculatorApp:
         # Rejected key or paste: explain why and keep the old value.
         self._set_status(INPUT_HINT, Theme.MUTED)
         return False
+
+    def _on_operator_hover(
+        self, symbol: str, hovering: bool, _event: tk.Event | None = None
+    ) -> None:
+        """Bind-friendly wrapper around :meth:`_hover_operator`."""
+        button = self.op_buttons.get(symbol)
+        if button is not None:
+            self._hover_operator(button, symbol, hovering)
 
     def _hover_operator(self, button: tk.Button, symbol: str, hovering: bool) -> None:
         """Lighten an unselected operation button while the pointer is on it."""

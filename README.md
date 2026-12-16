@@ -60,8 +60,11 @@ python3 main.py
 │   ├── logic.py          # Pure logic: operators, validation, errors, formatting
 │   └── app.py            # Tkinter GUI (Theme, CalculatorApp, main)
 ├── tests/
+│   ├── conftest.py       # Starts a private Xvfb display when headless
 │   ├── test_logic.py     # Unit tests for the arithmetic and validation
 │   └── test_app.py       # GUI tests driving the real Tk widgets
+├── scripts/
+│   └── run_tests.sh      # Convenience wrapper that uses Xvfb when needed
 ├── pyproject.toml        # Project metadata + pytest configuration
 └── requirements-dev.txt  # pytest (development only)
 ```
@@ -82,15 +85,16 @@ python3 main.py
 ```bash
 pip install -r requirements-dev.txt
 
-# Linux/macOS/Windows with a display:
+# Works both with a display and on headless Linux/CI:
 python3 -m pytest
-
-# Headless Linux (CI, containers) - runs the GUI tests under a virtual display:
-xvfb-run -a python3 -m pytest
+# or: ./scripts/run_tests.sh
 ```
 
-The GUI tests in `tests/test_app.py` automatically **skip** when no display is
-available; `tests/test_logic.py` always runs.
+`tests/test_logic.py` covers arithmetic, validation and formatting and needs
+no display. The GUI tests in `tests/test_app.py` drive the real Tk widgets;
+when no X display is reachable, `tests/conftest.py` starts a private `Xvfb`
+virtual display automatically so they still run. If neither a display nor
+`Xvfb` is installed, those GUI tests are skipped instead of failing.
 
 ## Notes
 
