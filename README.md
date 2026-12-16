@@ -29,7 +29,7 @@ both numbers (and an operation) are available.
 ## Screenshot-free quick start
 
 ```bash
-# Python 3.9+ with Tk installed (on Debian/Ubuntu: sudo apt install python3-tk)
+# Python 3.10+ with Tk installed (on Debian/Ubuntu: sudo apt install python3-tk)
 python3 main.py
 ```
 
@@ -65,9 +65,9 @@ python3 main.py
 │   └── test_app.py       # GUI tests driving the real Tk widgets
 ├── scripts/
 │   └── run_tests.sh      # Convenience wrapper that uses Xvfb when needed
-├── pyproject.toml        # Project metadata + pytest configuration
-├── requirements-dev.in   # Editable dev dependencies (lockfile input)
-└── requirements-dev.txt  # Fully pinned, hashed lockfile (development only)
+├── pyproject.toml        # Project metadata, dev dependency group, pytest config
+├── uv.lock               # Resolved dependency lockfile (source of truth)
+└── requirements-dev.txt  # Hashed requirements exported from uv.lock (for pip)
 ```
 
 ### Architecture
@@ -84,7 +84,11 @@ python3 main.py
 ## Running the tests
 
 ```bash
+# Option A - pip with hash-verified pins exported from uv.lock:
 pip install -r requirements-dev.txt
+
+# Option B - uv (syncs the exact versions from uv.lock):
+uv sync
 
 # Works both with a display and on headless Linux/CI:
 python3 -m pytest
@@ -97,12 +101,15 @@ when no X display is reachable, `tests/conftest.py` starts a private `Xvfb`
 virtual display automatically so they still run. If neither a display nor
 `Xvfb` is installed, those GUI tests are skipped instead of failing.
 
-`requirements-dev.txt` is a fully pinned, hash-verified lockfile (pytest and
-its transitive dependencies) generated from `requirements-dev.in`. After
-editing the input, refresh the lockfile with:
+`uv.lock` is the project lockfile. The only dependency is the development
+`pytest` group declared in `pyproject.toml` - the calculator itself uses only
+the standard library - and `requirements-dev.txt` is a hash-verified export of
+that lockfile for pip users. After changing the dev dependency group, refresh
+both with:
 
 ```bash
-uv pip compile requirements-dev.in --generate-hashes --universal \
+uv lock
+uv export --format requirements-txt --group dev --no-emit-project \
     -o requirements-dev.txt
 ```
 
