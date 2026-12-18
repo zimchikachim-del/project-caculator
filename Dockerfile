@@ -10,4 +10,4 @@ EXPOSE 3000
 RUN mkdir -p /app /home/appjet && chown -R 10001:10001 /app /home/appjet
 ENV HOME=/home/appjet
 USER 10001:10001
-CMD python3 main.py
+CMD ["python3", "-m", "calculator.server"]
