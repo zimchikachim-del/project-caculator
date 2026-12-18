@@ -51,20 +51,43 @@ python3 main.py
 | `Esc` | Clear everything |
 | `Ctrl+A` | Select all text in the focused field |
 
+## Web interface (browser & deployment)
+
+The same calculator logic also runs as a small website served by Python's
+standard-library HTTP server (no extra dependencies):
+
+```bash
+python3 -m calculator.server        # http://localhost:3000
+PORT=8080 python3 -m calculator.server
+```
+
+The page offers the same features as the desktop window: two validated number
+fields, the four operation buttons, live results, a Clear button and the same
+error messages. Calculations are evaluated server-side by `calculator/logic.py`
+through `POST /api/calculate` (JSON body `{"left": "12", "right": "5", "operation": "+"}`);
+`GET /api/health` reports service status.
+
+For containers, the included `Dockerfile` runs `python3 -m calculator.server`
+on `$PORT` (default 3000).
+
 ## Project structure
 
 ```
-├── main.py               # Entry point: python3 main.py
+├── main.py               # Desktop entry point: python3 main.py
 ├── calculator/
 │   ├── __init__.py       # Convenience re-exports
 │   ├── logic.py          # Pure logic: operators, validation, errors, formatting
-│   └── app.py            # Tkinter GUI (Theme, CalculatorApp, main)
+│   ├── app.py            # Tkinter GUI (Theme, CalculatorApp, main)
+│   ├── server.py         # Stdlib HTTP server + JSON API for the web interface
+│   └── static/           # Web interface assets (index.html, style.css, app.js)
 ├── tests/
 │   ├── conftest.py       # Starts a private Xvfb display when headless
 │   ├── test_logic.py     # Unit tests for the arithmetic and validation
-│   └── test_app.py       # GUI tests driving the real Tk widgets
+│   ├── test_app.py       # GUI tests driving the real Tk widgets
+│   └── test_web.py       # HTTP tests for the web interface and JSON API
 ├── scripts/
 │   └── run_tests.sh      # Convenience wrapper that uses Xvfb when needed
+├── Dockerfile            # Container image serving the web interface on $PORT
 ├── pyproject.toml        # Project metadata, dev dependency group, pytest config
 ├── uv.lock               # Resolved dependency lockfile (source of truth)
 └── requirements-dev.txt  # Hashed requirements exported from uv.lock (for pip)
@@ -115,9 +138,10 @@ uv export --format requirements-txt --group dev --no-emit-project \
 
 ## Notes
 
-- This is a **desktop Tkinter application**, so it runs locally in a Python
-  environment with Tk installed (it is not a web app and cannot be opened in a
-  browser).
+- The **Tkinter desktop window** runs locally in a Python environment with Tk
+  installed (`python3 main.py`). The same calculator is also available as a
+  **web interface** (`python3 -m calculator.server` or the bundled Dockerfile),
+  which serves the page in any browser on `$PORT` (default 3000).
 - On Linux distributions that split Tk into a separate package, install it
   first: `sudo apt install python3-tk` (Debian/Ubuntu) or
   `sudo dnf install python3-tkinter` (Fedora).

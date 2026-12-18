@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Calculator</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="app-header">
+        <h1>Calculator</h1>
+        <p class="tagline">Add, subtract, multiply and divide two numbers.</p>
+      </header>
+
+      <section class="card display-card" aria-live="polite" aria-atomic="true">
+        <p class="expression" id="expression">&nbsp;</p>
+        <p class="result" id="result" data-state="idle">&mdash;</p>
+        <p class="status" id="status" data-state="idle">
+          Enter two numbers to begin.
+        </p>
+      </section>
+
+      <section class="card input-card">
+        <div class="field">
+          <label for="first">First number</label>
+          <input
+            id="first"
+            class="number-input"
+            name="first"
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            placeholder="e.g. 12.5"
+          />
+        </div>
+        <div class="field">
+          <label for="second">Second number</label>
+          <input
+            id="second"
+            class="number-input"
+            name="second"
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            placeholder="e.g. 4"
+          />
+        </div>
+      </section>
+
+      <section class="card operations-card" role="group" aria-label="Operation">
+        <button
+          class="op-btn active"
+          type="button"
+          data-op="+"
+          aria-pressed="true"
+          aria-label="Addition"
+        >
+          +
+        </button>
+        <button
+          class="op-btn"
+          type="button"
+          data-op="-"
+          aria-pressed="false"
+          aria-label="Subtraction"
+        >
+          -
+        </button>
+        <button
+          class="op-btn"
+          type="button"
+          data-op="&times;"
+          aria-pressed="false"
+          aria-label="Multiplication"
+        >
+          &times;
+        </button>
+        <button
+          class="op-btn"
+          type="button"
+          data-op="&divide;"
+          aria-pressed="false"
+          aria-label="Division"
+        >
+          &divide;
+        </button>
+      </section>
+
+      <button id="clear" class="clear-btn" type="button">Clear</button>
+    </main>
+    <script src="/app.js"></script>
+  </body>
+</html>
